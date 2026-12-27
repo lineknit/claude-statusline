@@ -11,7 +11,7 @@ The labels in the status line and the installer's messages are in Chinese. The [
 ## Install
 
 ```sh
-git clone https://github.com/justinchoi929/claude-statusline.git
+git clone https://github.com/lineknit/claude-statusline.git
 cd claude-statusline
 ./install.sh
 ```

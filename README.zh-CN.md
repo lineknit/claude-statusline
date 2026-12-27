@@ -9,7 +9,7 @@ Claude Code 的状态栏：模型、上下文、缓存倒计时、5 小时和每
 ## 安装
 
 ```sh
-git clone https://github.com/justinchoi929/claude-statusline.git
+git clone https://github.com/lineknit/claude-statusline.git
 cd claude-statusline
 ./install.sh
 ```
