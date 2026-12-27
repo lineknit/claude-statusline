@@ -1,10 +1,14 @@
 # claude-statusline
 
-Claude Code 的状态栏：模型、上下文、缓存倒计时、5 小时和每周限额，一直显示在输入框下方，不用反复输入 `/usage`。
+[中文](README.zh-CN.md)
 
-![状态栏预览：第一行是模型、文件夹、git 分支、上下文、缓存倒计时和增删行数，第二行是 5 小时和每周限额的双层进度条](assets/preview.png)
+A status line for Claude Code that keeps the model, context, cache countdown, and 5-hour and weekly limits visible below the prompt box, so you don't have to keep typing `/usage`.
 
-## 安装
+![Status line preview: the first line shows the model, folder, git branch, context, cache countdown and lines changed; the second line shows two-layer progress bars for the 5-hour and weekly limits](assets/preview.png)
+
+The labels in the status line and the installer's messages are in Chinese. The [table below](#what-it-shows) explains each label.
+
+## Install
 
 ```sh
 git clone https://github.com/justinchoi929/claude-statusline.git
@@ -12,55 +16,55 @@ cd claude-statusline
 ./install.sh
 ```
 
-然后新开一个 Claude Code 会话。
+Then start a new Claude Code session.
 
-安装脚本会把 `statusline.sh` 复制到 `~/.claude/`，并修改 `settings.json` 里的 `statusLine` 这一项，其他设置不动。被改动的文件都会先备份成 `.bak-时间`。如果设置了 `CLAUDE_CONFIG_DIR`，就装到那个目录。
+The installer copies `statusline.sh` to `~/.claude/` and changes only the `statusLine` entry in `settings.json`. Any file it changes is first backed up as `.bak-<timestamp>`. If `CLAUDE_CONFIG_DIR` is set, it installs there instead.
 
-需要：
+Requirements:
 
-- `git` 和 `jq`（1.6 或更新）
-- [Nerd Font](https://www.nerdfonts.com/) 字体，否则图标会显示成方块
-- 支持真彩色的终端，例如 Ghostty、iTerm2。macOS 旧版自带的“终端”可能显示不出正确的颜色
+- `git` and `jq` (1.6 or later)
+- A [Nerd Font](https://www.nerdfonts.com/); without one, the icons show up as boxes
+- A terminal with true color support, such as Ghostty or iTerm2. The Terminal app in older versions of macOS may not show the colors correctly
 
-## 显示什么
+## What it shows
 
-| 项目 | 说明 |
+| Item | Description |
 | --- | --- |
-| 模型 · effort | 开了快速模式会多一个闪电图标 |
-| 文件夹 | 当前文件夹名 |
-| git 分支 | `●` 有未提交的改动（不含新文件），`↑2` 有 2 个提交没推送，`↓2` 有 2 个提交没拉取 |
-| 上下文 | 占用百分比和 token 数，70% 变黄，90% 变红 |
-| 缓存 | 提示缓存还有几分钟失效。失效后再发消息，整段上下文要重新处理，更费额度 |
-| `+156 -23` | 本会话增删的代码行数 |
-| 5h、周 | 5 小时和每周限额，后面是重置时间 |
+| Model · effort | A lightning icon is added when fast mode is on |
+| Folder | Name of the current folder |
+| Git branch | `●` uncommitted changes (new files not included), `↑2` 2 commits to push, `↓2` 2 commits to pull |
+| Context | Percentage used and token count. Turns yellow at 70% and red at 90% |
+| `缓存 59 分` | Prompt cache: minutes until it expires (59 here). `缓存已失效` means it has expired: your next message reprocesses the whole context, which uses more of your limits |
+| `+156 -23` | Lines added and removed in this session |
+| `5h`, `周` | 5-hour and weekly limits, followed by the reset time. `周一` to `周六` are Monday to Saturday, `周日` is Sunday, and `已重置` means the limit has reset |
 
-限额进度条分两层：**上层是已用额度，下层是这个周期的时间过去了多少**。上层比下层长，说明用得偏快。用到 70%，或者比时间快 10 个百分点以上，会变黄；到 90% 变红。
+Each limit bar has two layers: **the top is how much of the limit you have used, and the bottom is how much of the 5-hour or weekly window has passed**. If the top is longer than the bottom, you are using the limit faster than time is passing. The bar turns yellow at 70% used, or when usage is more than 10 percentage points ahead of time, and red at 90%.
 
-- 限额只有订阅账号才有，要等会话里第一条回复之后才出现。
-- 窗口太窄时会自动换行。
-- 没有数据的项目不显示。
+- Limits are only available with a subscription account, and appear after the first reply in a session.
+- Items wrap onto another line when the window is too narrow.
+- Items without data are hidden.
 
-脚本只读 Claude Code 传给它的数据，不联网，不花 token。
+The script only reads the data Claude Code passes to it and your local git status. It makes no network requests and uses no tokens.
 
-## 更新和卸载
+## Update and uninstall
 
 ```sh
-# 更新
+# Update
 git pull && ./install.sh
 ```
 
-卸载：删掉 `~/.claude/settings.json` 里的 `statusLine`，再删除 `~/.claude/statusline.sh`。
+To uninstall, remove `statusLine` from `~/.claude/settings.json`, then delete `~/.claude/statusline.sh`.
 
-## 修改
+## Customize
 
-直接改 `statusline.sh`，再运行 `./install.sh`。颜色在文件开头的色表里，各项的顺序在文件末尾。
+Edit `statusline.sh`, then run `./install.sh` again. The color table is at the top of the file, and the order of the items is at the bottom.
 
-在 macOS 上用 jq 1.6 和 1.8.1 测试过，Linux 没有测试。
+Tested on macOS with jq 1.6 and 1.8.1. Not tested on Linux.
 
-## 致谢
+## Credits
 
-样式参考了 [CCometixLine](https://github.com/Haleclipse/CCometixLine)（MIT），配色来自 [Catppuccin](https://github.com/catppuccin/catppuccin) Mocha。这是个人项目，与 Anthropic 没有关联。
+The style is inspired by [CCometixLine](https://github.com/Haleclipse/CCometixLine) (MIT), and the colors come from [Catppuccin](https://github.com/catppuccin/catppuccin) Mocha. This is a personal project and is not affiliated with Anthropic.
 
-## 许可证
+## License
 
 [MIT](LICENSE)
