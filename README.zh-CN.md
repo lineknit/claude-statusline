@@ -4,17 +4,19 @@
 
 Claude Code 的状态栏：模型、上下文、缓存倒计时、5 小时和每周限额，一直显示在输入框下方，不用反复输入 `/usage`。
 
-![状态栏预览：第一行是模型、文件夹、git 分支、上下文、缓存倒计时和增删行数，第二行是 5 小时和每周限额的双层进度条](assets/preview.png)
+![状态栏预览：第一行是模型、文件夹、git 分支、上下文、缓存倒计时和增删行数，第二行是 5 小时和每周限额的双层进度条](assets/preview.zh-CN.png)
 
 ## 安装
 
 ```sh
 git clone https://github.com/lineknit/claude-statusline.git
 cd claude-statusline
-./install.sh
+./install.sh zh
 ```
 
 然后新开一个 Claude Code 会话。
+
+`zh` 表示状态栏显示中文，第一次安装时不写就是英文。想换语言，运行 `./install.sh en` 或 `./install.sh zh`；以后更新会沿用上次的选择。
 
 安装脚本会把 `statusline.sh` 复制到 `~/.claude/`，并修改 `settings.json` 里的 `statusLine` 这一项，其他设置不动。被改动的文件都会先备份成 `.bak-时间`。如果设置了 `CLAUDE_CONFIG_DIR`，就装到那个目录。
 

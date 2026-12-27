@@ -4,16 +4,19 @@
 #   5h 和 周 限额：进度条上层是已用额度，下层是时间过去了多少
 # 缓存倒计时靠 settings.json 里 statusLine.refreshInterval 定时刷新；失效后下一条消息要重新处理全部上下文
 # 只读 Claude Code 传进来的数据，不发请求。限额要等会话里第一条回复之后才有。
+# 默认显示英文；第一个参数是 zh 时显示中文：statusline.sh zh
+case ${1-} in zh) zh=true ;; *) zh=false ;; esac
 payload=$(cat)
 jq=$(command -v jq || echo /usr/bin/jq)
 dir=$(printf '%s' "$payload" | "$jq" -r '.workspace.current_dir // .cwd // ""')
 git=$(git --no-optional-locks -C "$dir" status --porcelain=v2 --branch -uno 2>/dev/null)
 
-printf '%s' "$payload" | "$jq" -r --arg git "$git" --arg home "$HOME" --arg cols "${COLUMNS-}" '
+printf '%s' "$payload" | "$jq" -r --arg git "$git" --arg home "$HOME" --arg cols "${COLUMNS-}" --argjson zh "$zh" '
   {blue: "137;180;250", lavender: "180;190;254", sky: "116;199;236", green: "166;227;161",
    yellow: "249;226;175", red: "243;139;168", mauve: "203;166;247", peach: "250;179;135",
    text: "205;214;244", muted: "108;112;134", track: "69;71;90", time: "186;194;222"} as $c
   | def fg($n): "\u001b[38;2;\($c[$n])m\(.)\u001b[0m";
+  def say($en; $cn): if $zh then $cn else $en end;
   def width: gsub("\u001b\\[[0-9;]*m"; "") | explode
     | map(if . >= 11904 and . < 57344 then 2 else 1 end) | add // 0;
   def clamp($lo; $hi): if . < $lo then $lo elif . > $hi then $hi else . end;
@@ -31,15 +34,16 @@ printf '%s' "$payload" | "$jq" -r --arg git "$git" --arg home "$HOME" --arg cols
     | (($used - $spent) | round) as $diff
     | (if $used >= 90 then "red" elif $used >= 70 or $diff > 10 then "yellow" else "blue" end) as $color
     | ("\uf017 \($name) " | fg($color)) + pace($used; $spent; $color) + (" \($used | round)%" | fg($color))
-      + (if $reset <= 0 then "" elif $reset <= $now then " · 已重置" | fg("muted") else
+      + (if $reset <= 0 then "" elif $reset <= $now then " · " + say("reset"; "已重置") | fg("muted") else
           (" · " | fg("muted")) + ((if $weekly then
-              "周" + ["日", "一", "二", "三", "四", "五", "六"][$reset | strflocaltime("%w") | tonumber] + " "
+              say(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]; ["周日", "周一", "周二", "周三", "周四", "周五", "周六"])
+                [$reset | strflocaltime("%w") | tonumber] + " "
             else "" end) + ($reset | strflocaltime("%H:%M")) | fg("text"))
         end) end;
   def cache: if . == null or .caching_observed == false or .expires_at == null then empty else
     (.expires_at - now | floor) as $left | (if .ttl == "1h" then 300 else 60 end) as $soon
-    | if $left <= 0 then "\uf252 缓存已失效" | fg("yellow")
-      else "\uf252 缓存 \($left / 60 | ceil) 分" | fg(if $left < $soon then "yellow" else "sky" end) end end;
+    | if $left <= 0 then "\uf252 " + say("cache expired"; "缓存已失效") | fg("yellow")
+      else ($left / 60 | ceil) as $m | "\uf252 " + say("cache \($m)m"; "缓存 \($m) 分") | fg(if $left < $soon then "yellow" else "sky" end) end end;
   def git_item: ($git | split("\n")) as $l
     | if $git == "" then empty else
       ([$l[] | select(startswith("# branch.head ")) | .[14:]][0] // "") as $head
@@ -70,4 +74,4 @@ printf '%s' "$payload" | "$jq" -r --arg git "$git" --arg home "$HOME" --arg cols
          | if $a + $r > 0 then ("+\($a) " | fg("green")) + ("-\($r)" | fg("red")) else empty end)
      ] | wrap),
     ([ (.rate_limits.five_hour // {} | limit("5h"; 18000; false)),
-       (.rate_limits.seven_day // {} | limit("周"; 604800; true)) ] | wrap)'
+       (.rate_limits.seven_day // {} | limit(say("week"; "周"); 604800; true)) ] | wrap)'

@@ -6,8 +6,6 @@ A status line for Claude Code that keeps the model, context, cache countdown, an
 
 ![Status line preview: the first line shows the model, folder, git branch, context, cache countdown and lines changed; the second line shows two-layer progress bars for the 5-hour and weekly limits](assets/preview.png)
 
-The labels in the status line and the installer's messages are in Chinese. The [table below](#what-it-shows) explains each label.
-
 ## Install
 
 ```sh
@@ -17,6 +15,8 @@ cd claude-statusline
 ```
 
 Then start a new Claude Code session.
+
+The status line is in English by default. For Chinese, run `./install.sh zh`; to switch back, run `./install.sh en`. Later updates keep your choice.
 
 The installer copies `statusline.sh` to `~/.claude/` and changes only the `statusLine` entry in `settings.json`. Any file it changes is first backed up as `.bak-<timestamp>`. If `CLAUDE_CONFIG_DIR` is set, it installs there instead.
 
@@ -34,9 +34,9 @@ Requirements:
 | Folder | Name of the current folder |
 | Git branch | `●` uncommitted changes (new files not included), `↑2` 2 commits to push, `↓2` 2 commits to pull |
 | Context | Percentage used and token count. Turns yellow at 70% and red at 90% |
-| `缓存 59 分` | Prompt cache: minutes until it expires (59 here). `缓存已失效` means it has expired: your next message reprocesses the whole context, which uses more of your limits |
+| Cache | Minutes until the prompt cache expires. Once it has expired, your next message reprocesses the whole context, which uses more of your limits |
 | `+156 -23` | Lines added and removed in this session |
-| `5h`, `周` | 5-hour and weekly limits, followed by the reset time. `周一` to `周六` are Monday to Saturday, `周日` is Sunday, and `已重置` means the limit has reset |
+| `5h`, `week` | 5-hour and weekly limits, followed by the reset time |
 
 Each limit bar has two layers: **the top is how much of the limit you have used, and the bottom is how much of the 5-hour or weekly window has passed**. If the top is longer than the bottom, you are using the limit faster than time is passing. The bar turns yellow at 70% used, or when usage is more than 10 percentage points ahead of time, and red at 90%.
 
