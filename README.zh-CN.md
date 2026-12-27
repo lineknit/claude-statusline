@@ -4,7 +4,7 @@
 
 Claude Code 的状态栏：模型、上下文、缓存倒计时、5 小时和每周限额，一直显示在输入框下方，不用反复输入 `/usage`。
 
-![状态栏预览：第一行是模型、文件夹、git 分支、上下文、缓存倒计时和增删行数，第二行是 5 小时和每周限额的双层进度条](assets/preview.zh-CN.png)
+![状态栏预览：第一行是模型、文件夹、git 分支、上下文、缓存倒计时和增删行数，第二行是 5 小时和每周限额的双层进度条](https://cdn.jsdelivr.net/gh/lineknit/claude-statusline@7a44b2d0f842d66b24202f26758ec44c31426141/assets/preview.zh-CN.png)
 
 ## 安装
 

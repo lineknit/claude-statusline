@@ -4,7 +4,7 @@
 
 A status line for Claude Code that keeps the model, context, cache countdown, and 5-hour and weekly limits visible below the prompt box, so you don't have to keep typing `/usage`.
 
-![Status line preview: the first line shows the model, folder, git branch, context, cache countdown and lines changed; the second line shows two-layer progress bars for the 5-hour and weekly limits](assets/preview.png)
+![Status line preview: the first line shows the model, folder, git branch, context, cache countdown and lines changed; the second line shows two-layer progress bars for the 5-hour and weekly limits](https://cdn.jsdelivr.net/gh/lineknit/claude-statusline@7a44b2d0f842d66b24202f26758ec44c31426141/assets/preview.png)
 
 ## Install
 
